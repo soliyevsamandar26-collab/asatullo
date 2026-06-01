@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Texnikum Imtihon va Baholash Tizimi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 950px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+
+        .panel h3 {
+            margin-bottom: 15px;
+            color: #1e3c72;
+            border-bottom: 2px solid #f4f6f9;
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 5px rgba(42, 82, 152, 0.3);
+        }
+
+        button.btn-submit, button.btn-next {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button.btn-submit:hover, button.btn-next:hover {
+            background-color: #218838;
+        }
+
+        #testSection {
+            display: none;
+            background: #eef2f7;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #1e3c72;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1e3c72;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-label {
+            background: white;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .option-label:hover {
+            background: #f0f4f8;
+            border-color: #2a5298;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .controls input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #1e3c72;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover { background-color: #f8f9fa; }
+
+        .score-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .score-badge {
+            background: #555;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+            width: fit-content;
+        }
+
+        /* Baholarning turli ranglari */
+        .grade-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+            width: fit-content;
+            color: white;
+        }
+        
+        .grade-fail { background-color: #dc3545; }   /* Qizil - Yeqildi */
+        .grade-3 { background-color: #fd7e14; }      /* To'q sariq - 3 */
+        .grade-4 { background-color: #007bff; }      /* Ko'k - 4 */
+        .grade-5 { background-color: #28a745; }      /* Yashil - 5 */
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-delete:hover { background-color: #c82333; }
+
+        .no-data {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Texnikum Onlayn Ro'yxatdan O'tish va Imtihon Tizimi</h1>
+        <p>Ro'yxatdan o'ting, matematika testini topshiring va natijangizga ko'ra baho oling</p>
+    </header>
+
+    <div class="main-content">
+        <div class="panel">
+            <div id="registerSection">
+                <h3>1. Ro'yxatdan o'tish</h3>
+                <form id="registrationForm">
+                    <div class="form-group">
+                        <label for="firstName">Ismingiz</label>
+                        <input type="text" id="firstName" required placeholder="Masalan: Jamshid">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Familiyangiz</label>
+                        <input type="text" id="lastName" required placeholder="Masalan: Toshmatov">
+                    </div>
+                    <div class="form-group">
+                        <label for="regionSelect">Viloyatingiz</label>
+                        <select id="regionSelect" required>
+                            <option value="">-- Tanlang --</option>
+                            <option value="Farg'ona viloyati">Farg'ona viloyati</option>
+                            <option value="Andijon viloyati">Andijon viloyati</option>
+                            <option value="Namangan viloyati">Namangan viloyati</option>
+                            <option value="Toshkent viloyati">Toshkent viloyati</option>
+                            <option value="Toshkent shahri">Toshkent shahri</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="districtSelect">Tuman / Shahar</label>
+                        <select id="districtSelect" required disabled>
+                            <option value="">-- Avval viloyatni tanlang --</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">Testni boshlash ➔</button>
+                </form>
+            </div>
+
+            <div id="testSection">
+                <h3>2. Matematika Testi</h3>
+                <div class="progress-bar" id="progressBar">Savol: 1 / 10</div>
+                <div class="question-text" id="questionText">Savol yuklanmoqda...</div>
+                
+                <div class="options-container" id="optionsContainer"></div>
+                <button type="button" class="btn-next" id="nextBtn">Keyingi savol ➔</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Imtihon Natijalari (Baza)</h3>
+            <div class="controls">
+                <input type="text" id="searchInp" placeholder="Ism yoki familiya bo'yicha qidirish...">
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>O'quvchi</th>
+                            <th>Hudud</th>
+                            <th>Natija va Baho</th>
+                            <th>Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody"></tbody>
+                </table>
+                <div id="noDataMessage" class="no-data" style="display: none;">Natijalar topilmadi.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // HUDUDLAR BAZASI
+    const locationData = {
+        "Farg'ona viloyati": [
+            "Farg'ona shahri", "Marg'ilon shahri", "Qo'qon shahri", "Quvasoy shahri", "Xonobod shahri",
+            "Oltiariq tumani", "Bag'dod tumani", "Beshariq tumani", "Buvayda tumani", "Dang'ara tumani", 
+            "Farg'ona tumani", "Furqat tumani", "Qo'shtepa tumani", "Quva tumani", "Rishton tumani", 
+            "So'x tumani", "Toshloq tumani", "Uchko'prik tumani", "O'zbekiston tumani", "Yozyovon tumani"
+        ],
+        "Andijon viloyati": [
+            "Andijon shahri", "Asaka shahri", "Xonobod shahri", "Andijon tumani", "Asaka tumani", 
+            "Baliqchi tumani", "Bo'ston tumani", "Buloqboshi tumani", "Izboskan tumani", "Jalolquduq tumani", 
+            "Marhamat tumani", "Oltinkul tumani", "Paxtaobod tumani", "Qorasuv shahri", "Shahrixon tumani", 
+            "Ulug'nor tumani", "Xo'jaobod tumani", "Qo'rg'ontepa tumani"
+        ],
+        "Namangan viloyati": [
+            "Namangan shahri", "Chortoq tumani", "Chust tumani", "Kosonsoy tumani", "Mingbuloq tumani", 
+            "Namangan tumani", "Naryn tumani", "Pap tumani", "To'raqo'rg'on tumani", "Uychi tumani", 
+            "Uchqo'rg'on tumani", "Yangiqo'rg'on tumani", "Davlatobod tumani", "Yangi Namangan tumani"
+        ],
+        "Toshkent viloyati": [
+            "Chirchiq shahri", "Angren shahri", "Olmaliq shahri", "Bekobod shahri", "Yangiyo'l shahri",
+            "Bekobod tumani", "Bo'stonliq tumani", "Bo'ka tumani", "Chinoz tumani", "Qibray tumani", 
+            "Parkent tumani", "Piskent tumani", "Quyi Chirchiq tumani", "O'rta Chirchiq tumani", 
+            "Yuqori Chirchiq tumani", "Zangiota tumani", "Toshkent tumani"
+        ],
+        "Toshkent shahri": [
+            "Yunusobod tumani", "Chilonzor tumani", "Mirzo Ulug'bek tumani", "Yashnobod tumani", 
+            "Uchtepa tumani", "Shayxontohur tumani", "Olmazor tumani", "Yakkasaroy tumani", 
+            "Mirobod tumani", "Sergeli tumani", "Yangihayot tumani", "Bektemir tumani"
+        ]
+    };
+
+    // MATEMATIKADAN 10 TA TEST
+    const mathQuestions = [
+        { q: "5 + 7 * 2 qancha bo'ladi?", a: "19", b: "24", c: "17", d: "14", right: "19" },
+        { q: "X + 15 = 40 bo'lsa, X ni toping.", a: "20", b: "25", c: "30", d: "15", right: "25" },
+        { q: "120 ning 10% i nechaga teng?", a: "12", b: "10", c: "20", d: "1.2", right: "12" },
+        { q: "Kvadratning tomoni 6 sm. Uning yuzini toping.", a: "24 sm²", b: "12 sm²", c: "36 sm²", d: "18 sm²", right: "36 sm²" },
+        { q: "3 ning kubi (3³) nechaga teng?", a: "9", b: "27", c: "81", d: "12", right: "27" },
+        { q: "Eng kichik tub sonni ko'rsating.", a: "1", b: "0", c: "3", d: "2", right: "2" },
+        { q: "15 va 20 sonlarining eng kichik umumiy karralisini (EKUK) toping.", a: "60", b: "40", c: "30", d: "100", right: "60" },
+        { q: "Uchburchakning ichki burchaklari yig'indisi necha gradus?", a: "90°", b: "360°", c: "180°", d: "270°", right: "180°" },
+        { q: "Ildiz ostida 64 dan nechchi chiqadi (√64)?", a: "6", b: "7", c: "8", d: "9", right: "8" },
+        { q: "Agar do'konda 4 ta daftar 8000 so'm bo'lsa, 7 ta daftar qancha bo'ladi?", a: "14000 so'm", b: "12000 so'm", c: "16000 so'm", d: "10000 so'm", right: "14000 so'm" }
+    ];
+
+    let students = JSON.parse(localStorage.getItem('texnikum_quiz_students_v4')) || [];
+    let currentStudent = null;
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const form = document.getElementById('registrationForm');
+    const regionSelect = document.getElementById('regionSelect');
+    const districtSelect = document.getElementById('districtSelect');
+    const registerSection = document.getElementById('registerSection');
+    const testSection = document.getElementById('testSection');
+    const tableBody = document.getElementById('studentTableBody');
+    const searchInp = document.getElementById('searchInp');
+    const noDataMessage = document.getElementById('noDataMessage');
+
+    const progressBar = document.getElementById('progressBar');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const nextBtn = document.getElementById('nextBtn');
+
+    // Dinamik tuman yuklash
+    regionSelect.addEventListener('change', function() {
+        const selectedRegion = this.value;
+        districtSelect.innerHTML = '';
+        
+        if (!selectedRegion) {
+            districtSelect.innerHTML = '<option value="">-- Avval viloyatni tanlang --</option>';
+            districtSelect.disabled = true;
+        } else {
+            districtSelect.disabled = false;
+            
+            let defaultOpt = document.createElement('option');
+            defaultOpt.value = "";
+            defaultOpt.textContent = "-- Tuman/Shaharni tanlang --";
+            districtSelect.appendChild(defaultOpt);
+
+            const sortedDistricts = [...locationData[selectedRegion]].sort();
+            sortedDistricts.forEach(d => {
+                let opt = document.createElement('option');
+                opt.value = d; 
+                opt.textContent = d;
+                districtSelect.appendChild(opt);
+            });
+        }
+    });
+
+    // Ro'yxatdan o'tish
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        currentStudent = {
+            firstName: document.getElementById('firstName').value.trim(),
+            lastName: document.getElementById('lastName').value.trim(),
+            region: regionSelect.value,
+            district: districtSelect.value
+        };
+
+        registerSection.style.display = 'none';
+        testSection.style.display = 'block';
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    });
+
+    // Savolni yuklash
+    function loadQuestion() {
+        if (currentQuestionIndex >= mathQuestions.length) {
+            finishTest();
+            return;
+        }
+
+        progressBar.innerText = `Savol: ${currentQuestionIndex + 1} / 10`;
+        let qData = mathQuestions[currentQuestionIndex];
+        questionText.innerText = qData.q;
+        optionsContainer.innerHTML = '';
+
+        ['a', 'b', 'c', 'd'].forEach(key => {
+            let optionVal = qData[key];
+            let label = document.createElement('label');
+            label.className = 'option-label';
+            label.innerHTML = `<input type="radio" name="quizOpt" value="${optionVal}"> ${optionVal}`;
+            optionsContainer.appendChild(label);
+        });
+    }
+
+    // Keyingi savolga o'tish
+    nextBtn.addEventListener('click', function() {
+        let selectedOpt = document.querySelector('input[name="quizOpt"]:checked');
+        
+        if (!selectedOpt) {
+            alert("Iltimos, variantlardan birini tanlang!");
+            return;
+        }
+
+        let qData = mathQuestions[currentQuestionIndex];
+        if (selectedOpt.value === qData.right) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+        loadQuestion();
+    });
+
+    // Testni yakunlash va dinamik baholash qismi
+    function finishTest() {
+        let percentage = (score / mathQuestions.length) * 100;
+        let gradeText = "";
+        let gradeClass = "";
+
+        // Siz aytgan foiz mezonlari bo'yicha shartlar
+        if (percentage < 60) {
+            gradeText = "Yeqildingiz";
+            gradeClass = "grade-fail";
+        } else if (percentage === 60) {
+            gradeText = "3 baho oldingiz";
+            gradeClass = "grade-3";
+        } else if (percentage >= 70 && percentage <= 80) {
+            gradeText = "4 baho oldingiz";
+            gradeClass = "grade-4";
+        } else if (percentage >= 87) {
+            gradeText = "5 baho oldingiz";
+            gradeClass = "grade-5";
+        } else {
+            // Agar oraliqqa tushmay qolsa (masalan 65%), default 3 baho
+            gradeText = "3 baho oldingiz";
+            gradeClass = "grade-3";
+        }
+
+        let finalData = {
+            id: Date.now(),
+            ...currentStudent,
+            score: score,
+            percent: percentage,
+            gradeText: gradeText,
+            gradeClass: gradeClass
+        };
+
+        students.push(finalData);
+        localStorage.setItem('texnikum_quiz_students_v4', JSON.stringify(students));
+        
+        // Ekranga javobni foiz va bahosi bilan ogohlantirish qilib chiqarish
+        alert(`Imtihon tugadi!\n\nNatija: ${percentage}%\nBaho: ${gradeText}`);
+        
+        testSection.style.display = 'none';
+        registerSection.style.display = 'block';
+        form.reset();
+        districtSelect.disabled = true;
+        districtSelect.innerHTML = '<option value="">-- Avval viloyatni tanlang --</option>';
+
+        displayStudents();
+    }
+
+    // Jadvalni chiqarish
+    function displayStudents() {
+        tableBody.innerHTML = '';
+        const searchText = searchInp.value.toLowerCase();
+
+        const filtered = students.filter(s => {
+            return (s.firstName + ' ' + s.lastName).toLowerCase().includes(searchText);
+        });
+
+        if (filtered.length === 0) {
+            noDataMessage.style.display = 'block';
+        } else {
+            noDataMessage.style.display = 'none';
+            filtered.forEach((s, idx) => {
+                let row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><strong>${s.lastName}</strong> ${s.firstName}</td>
+                    <td>${s.region}, <br><small style="color:#2a5298; font-weight:500;">${s.district}</small></td>
+                    <td>
+                        <div class="score-container">
+                            <span class="score-badge">To'g'ri: ${s.score} / 10 (${s.percent}%)</span>
+                            <span class="grade-badge ${s.gradeClass || 'grade-3'}">${s.gradeText}</span>
+                        </div>
+                    </td>
+                    <td><button class="btn-delete" onclick="deleteStudent(${s.id})">O'chirish</button></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+    }
+
+    window.deleteStudent = function(id) {
+        if (confirm("Ushbu natijani o'chirmoqchimisiz?")) {
+            students = students.filter(s => s.id !== id);
+            localStorage.setItem('texnikum_quiz_students_v4', JSON.stringify(students));
+            displayStudents();
+        }
+    }
+
+    searchInp.addEventListener('input', displayStudents);
+    displayStudents();
+</script>
+
+</body>
+</html>
